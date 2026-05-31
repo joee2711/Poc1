@@ -1,42 +1,26 @@
 # test_llm_v2.py
-"""Test script to verify connectivity to both Hugging Face Router and Inference endpoints.
-It first tries the Router (chat completion) and falls back to the Inference endpoint if needed.
+"""Test script using huggingface_hub InferenceClient.
+Sends a simple chat message to a public chat model and prints the result.
 """
 import os
-import json
-import time
-import requests
+from huggingface_hub import InferenceClient
 
-# Load OpenAI API key from environment (or fallback placeholder)
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "sk-REPLACE_WITH_YOUR_KEY")
+# HF token (optional for public models)
+HF_TOKEN = os.getenv("HF_TOKEN")
 
-# Authorization header for OpenAI API
-headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
+# Public chat‑capable model
+MODEL_ID = "meta-llama/Meta-Llama-3-8B-Instruct"
 
-# OpenAI endpoint
-OPENAI_URL = os.getenv("OPENAI_URL", "https://api.openai.com/v1/chat/completions")
+client = InferenceClient(model=MODEL_ID, token=HF_TOKEN)
 
-def call_endpoint(url, payload):
-    try:
-        resp = requests.post(url, headers=headers, json=payload, timeout=30)
-        resp.raise_for_status()
-        return True, resp.json()
-    except Exception as e:
-        return False, str(e)
-
-# Payloads for each endpoint
-payload = {
-    "model": "gpt-3.5-turbo",
-    "messages": [{"role": "user", "content": "Hello"}],
-    "max_tokens": 10,
-    "temperature": 0.7,
-}
-
-# Call OpenAI endpoint
-success, result = call_endpoint(OPENAI_URL, payload)
-if success:
-    print("OpenAI succeeded! Response:")
-    print(json.dumps(result, indent=2))
-else:
-    print("OpenAI request failed:")
-    print(result)
+try:
+    response = client.chat_completion(
+        messages=[{"role": "user", "content": "Hello"}],
+        max_new_tokens=10,
+        temperature=0.7,
+    )
+    print("✅ Success! Model response:")
+    print(response)
+except Exception as e:
+    print("Error during request:")
+    print(e)

@@ -1,4 +1,4 @@
-import requests
+from huggingface_hub import InferenceClient
 
 
 import streamlit as st
@@ -13,33 +13,17 @@ from vector_store import InMemoryVectorStore
 class RAGPipelineBase:
     def __init__(self, vector_store: InMemoryVectorStore, token=HF_TOKEN, endpoint=LLM_URL, model=LLM_MODEL):
         self.vector_store = vector_store
-        self.headers = {
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
-        }
-        self.endpoint = endpoint
         self.model = model
+        self.client = InferenceClient(model=self.model, token=token)
+        self.endpoint = endpoint
 
     def _call_llm(self, prompt: str, system_message: str = "You are a helpful assistant.") -> str:
         """
-        Helper method to call the DeepSeek LLM via Hugging Face Router.
+        Helper method to call the LLM via HuggingFace InferenceClient.
         """
-        payload = {
-            "messages": [
-                {"role": "system", "content": system_message},
-                {"role": "user", "content": prompt}
-            ],
-            "model": self.model,
-            "temperature": 0.1,
-            "stream": False
-        }
-        try:
-            response = requests.post(self.endpoint, headers=self.headers, json=payload, timeout=20)
-            response.raise_for_status()
-            return response.json()['choices'][0]['message']['content'].strip()
-        except Exception as e:
-            print(f"Error calling LLM: {e}")
-            raise
+        messages = [{"role": "system", "content": system_message}, {"role": "user", "content": prompt}]
+        response = self.client.chat_completion(messages=messages, temperature=0.1)
+        return response.choices[0].message.content.strip()
 
 
 class SingleHopPipeline(RAGPipelineBase):
