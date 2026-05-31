@@ -1,3 +1,6 @@
+import requests
+
+
 import streamlit as st
 if "HF_TOKEN" in st.secrets:
     HF_TOKEN = st.secrets["HF_TOKEN"]
