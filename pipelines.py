@@ -1,5 +1,10 @@
-import requests
-from config import HF_TOKEN, LLM_URL, LLM_MODEL
+import streamlit as st
+if "HF_TOKEN" in st.secrets:
+    HF_TOKEN = st.secrets["HF_TOKEN"]
+    LLM_URL = st.secrets["LLM_URL"]
+    LLM_MODEL = st.secrets["LLM_MODEL"]
+else:
+    from config import HF_TOKEN, LLM_URL, LLM_MODEL
 from vector_store import InMemoryVectorStore
 
 class RAGPipelineBase:

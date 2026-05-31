@@ -1,4 +1,5 @@
-import os, sys
+import os
+import sys
 sys.path.append(os.path.dirname(__file__))
 
 import streamlit as st
@@ -6,7 +7,11 @@ from vector_store import InMemoryVectorStore
 from classifier import QueryClassifier
 from pipelines import SingleHopPipeline, MultiHopPipeline
 from pdf_parser import extract_text_from_pdf, chunk_text
-from config import SINGLE_HOP_THRESHOLD
+
+if "SINGLE_HOP_THRESHOLD" in st.secrets:
+    SINGLE_HOP_THRESHOLD = st.secrets["SINGLE_HOP_THRESHOLD"]
+else:
+    from config import SINGLE_HOP_THRESHOLD
 
 # --- Initialize session state ---
 if "vector_store" not in st.session_state:
