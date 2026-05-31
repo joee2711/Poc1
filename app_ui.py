@@ -8,8 +8,19 @@ from classifier import QueryClassifier
 from pipelines import SingleHopPipeline, MultiHopPipeline
 from pdf_parser import extract_text_from_pdf, chunk_text
 
+if "HF_TOKEN" in st.secrets:
+    HF_TOKEN = st.secrets["HF_TOKEN"]
+    LLM_URL = st.secrets["LLM_URL"]
+    LLM_MODEL = st.secrets["LLM_MODEL"]
+else:
+    from config import HF_TOKEN, LLM_URL, LLM_MODEL
+
+# Ensure token is present
+if not HF_TOKEN:
+    st.error("Hugging Face token (HF_TOKEN) not set. Add it to Streamlit secrets.")
+
 if "SINGLE_HOP_THRESHOLD" in st.secrets:
-    SINGLE_HOP_THRESHOLD = st.secrets["SINGLE_HOP_THRESHOLD"]
+    SINGLE_HOP_THRESHOLD = float(st.secrets["SINGLE_HOP_THRESHOLD"])
 else:
     from config import SINGLE_HOP_THRESHOLD
 
